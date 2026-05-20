@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <title>Nhap diem</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.0.12/index.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="/adminlte/css/adminlte.css" />
+  <link rel="stylesheet" href="/css/custom-theme.css" />
+  <style>
+    .score-input {
+      min-width: 120px;
+    }
+
+    .score-table thead th {
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .score-table tbody td {
+      vertical-align: middle;
+    }
+
+    .score-table .dirty-cell {
+      background: #fff3cd;
+    }
+  </style>
+</head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+<div class="app-wrapper">
+  <nav class="app-header navbar navbar-expand bg-body">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="/index.html?v=2"><strong>Quan ly dao tao</strong></a>
+    </div>
+  </nav>
+
+  <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+    <div class="sidebar-brand">
+      <a href="/index.html?v=2" class="brand-link">
+        <span class="brand-text fw-light">QL Dao Tao</span>
+      </a>
+    </div>
+    <div class="sidebar-wrapper">
+      <nav class="mt-2">
+        <ul class="nav sidebar-menu flex-column">
+          <li class="nav-item"><a href="/index.html?v=2" class="nav-link"><i class="nav-icon bi bi-speedometer"></i><p>Dashboard</p></a></li>
+          <li class="nav-item"><a href="/students.html?v=2" class="nav-link"><i class="nav-icon bi bi-people"></i><p>Quan ly sinh vien</p></a></li>
+          <li class="nav-item"><a href="/subjects.html?v=2" class="nav-link"><i class="nav-icon bi bi-journal-bookmark"></i><p>Quan ly mon hoc</p></a></li>
+          <li class="nav-item"><a href="/components.html?v=2" class="nav-link"><i class="nav-icon bi bi-diagram-3"></i><p>Thanh phan diem</p></a></li>
+          <li class="nav-item"><a href="/grade-entry.html?v=2" class="nav-link active"><i class="nav-icon bi bi-pencil-square"></i><p>Nhap diem</p></a></li>
+          <li class="nav-item"><a href="/grades.html?v=2" class="nav-link"><i class="nav-icon bi bi-table"></i><p>Bang diem</p></a></li>
+          <li class="nav-item"><a href="/summary.html?v=2" class="nav-link"><i class="nav-icon bi bi-clipboard-check"></i><p>Tong ket hoc phan</p></a></li>
+        </ul>
+      </nav>
+    </div>
+  </aside>
+
+  <main class="app-main">
+    <div class="app-content-header">
+      <div class="container-fluid">
+        <h3 class="mb-0">Nhap diem theo bang</h3>
+      </div>
+    </div>
+
+    <div class="app-content">
+      <div class="container-fluid">
+        <div class="card mb-3">
+          <div class="card-header">
+            <h3 class="card-title">Bo loc va thao tac</h3>
+          </div>
+          <div class="card-body">
+            <div id="formAlert" class="alert alert-danger d-none"></div>
+            <div id="formSuccess" class="alert alert-success d-none"></div>
+            <div class="row g-3 align-items-end">
+              <div class="col-lg-4">
+                <label class="form-label">Mon hoc</label>
+                <select class="form-select" id="subjectSelect" onchange="renderGradeTable()"></select>
+              </div>
+              <div class="col-lg-4">
+                <label class="form-label">Tim sinh vien</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="studentSearch"
+                  placeholder="Nhap ten, email hoac lop hoc..."
+                  oninput="renderGradeTable()"
+                />
+              </div>
+              <div class="col-lg-4">
+                <label class="form-label">Lop hoc</label>
+                <select class="form-select" id="classFilter" onchange="renderGradeTable()">
+                  <option value="">Tat ca lop hoc</option>
+                </select>
+              </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+              <button class="btn btn-primary" onclick="saveAllScores()">
+                <i class="bi bi-save"></i> Luu tat ca diem da sua
+              </button>
+              <button class="btn btn-outline-secondary" onclick="refreshGradeData()">
+                <i class="bi bi-arrow-clockwise"></i> Tai lai
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h3 class="card-title mb-0">Danh sach sinh vien va cot diem</h3>
+            <span class="badge text-bg-warning" id="dirtyCounter">0 sinh vien chua luu</span>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-bordered table-striped score-table align-middle">
+                <thead id="scoreHeader"></thead>
+                <tbody id="scoreTable"></tbody>
+              </table>
+            </div>
+            <div id="emptyState" class="text-center text-muted py-4 d-none">
+              Khong co sinh vien phu hop voi bo loc hien tai.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.min.js"></script>
+<script src="/adminlte/js/adminlte.js"></script>
+<script>
+let students = [];
+let subjects = [];
+let components = [];
+let componentGrades = [];
+let summaries = [];
+let dirtyScores = new Map();
+
+function gradeKey(studentId, subjectId, componentId) {
+  return `${studentId}|${subjectId}|${componentId}`;
+}
+
+function showAlert(message) {
+  const el = document.getElementById('formAlert');
+  el.textContent = message;
+  el.classList.remove('d-none');
+}
+
+function showSuccess(message) {
+  const el = document.getElementById('formSuccess');
+  el.textContent = message;
+  el.classList.remove('d-none');
+}
+
+function hideMessages() {
+  document.getElementById('formAlert').classList.add('d-none');
+  document.getElementById('formSuccess').classList.add('d-none');
+}
+
+function updateDirtyCounter() {
+  const groupedRows = new Set(Array.from(dirtyScores.keys()).map(key => key.split('|').slice(0, 2).join('|')));
+  document.getElementById('dirtyCounter').textContent = `${groupedRows.size} sinh vien chua luu`;
+}
+
+function formatScore(value) {
+  return value === null || value === undefined || value === '' ? '' : Number(value).toFixed(2).replace(/\.00$/, '');
+}
+
+function getSummaryMap() {
+  return new Map(summaries.map(item => [`${item.studentId}|${item.subjectId}`, item]));
+}
+
+function getGradeMap() {
+  return new Map(componentGrades.map(item => [gradeKey(item.studentId, item.subjectId, item.componentId), item]));
+}
+
+function computeTotal(studentId, subjectId, gradeMap) {
+  let total = 0;
+  for (const component of components) {
+    const key = gradeKey(studentId, subjectId, component.id);
+    const dirtyValue = dirtyScores.get(key);
+    const score = dirtyValue !== undefined ? dirtyValue : gradeMap.get(key)?.score;
+    if (score === null || score === undefined || score === '') {
+      continue;
+    }
+    total += Number(score) * (Number(component.weightPercentage || 0) / 100);
+  }
+  return Number(total.toFixed(2));
+}
+
+function populateFilters() {
+  const subjectSelect = document.getElementById('subjectSelect');
+  const classFilter = document.getElementById('classFilter');
+
+  subjectSelect.innerHTML = subjects.map(subject => (
+    `<option value="${subject.id}">${subject.code} - ${subject.name}</option>`
+  )).join('');
+
+  const classes = [...new Set(students.map(student => student.className).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, 'vi'));
+  classFilter.innerHTML = '<option value="">Tat ca lop hoc</option>' +
+    classes.map(className => `<option value="${className}">${className}</option>`).join('');
+}
+
+function renderGradeTable() {
+  hideMessages();
+  const subjectId = document.getElementById('subjectSelect').value;
+  const keyword = document.getElementById('studentSearch').value.trim().toLowerCase();
+  const className = document.getElementById('classFilter').value;
+  const gradeMap = getGradeMap();
+  const summaryMap = getSummaryMap();
+
+  const filteredStudents = students.filter(student => {
+    const matchesKeyword = !keyword || (
+      (student.name || '').toLowerCase().includes(keyword) ||
+      (student.email || '').toLowerCase().includes(keyword) ||
+      (student.className || '').toLowerCase().includes(keyword)
+    );
+    const matchesClass = !className || student.className === className;
+    return matchesKeyword && matchesClass;
+  });
+
+  const header = document.getElementById('scoreHeader');
+  const tbody = document.getElementById('scoreTable');
+  const emptyState = document.getElementById('emptyState');
+
+  header.innerHTML = `
+    <tr>
+      <th>STT</th>
+      <th>Sinh vien</th>
+      <th>Lop / Email</th>
+      ${components.map(component => `<th>${component.componentName} (${component.weightPercentage}%)</th>`).join('')}
+      <th>Tong ket hien tai</th>
+      <th>Xep loai</th>
+      <th>Ket qua</th>
+    </tr>
+  `;
+
+  tbody.innerHTML = '';
+  if (!filteredStudents.length || !subjectId) {
+    emptyState.classList.remove('d-none');
+    updateDirtyCounter();
+    return;
+  }
+  emptyState.classList.add('d-none');
+
+  filteredStudents.forEach((student, index) => {
+    const summary = summaryMap.get(`${student.id}|${subjectId}`);
+    const total = computeTotal(student.id, subjectId, gradeMap);
+    const row = document.createElement('tr');
+    const componentCells = components.map(component => {
+      const key = gradeKey(student.id, subjectId, component.id);
+      const dirtyValue = dirtyScores.get(key);
+      const savedValue = gradeMap.get(key)?.score;
+      const currentValue = dirtyValue !== undefined ? dirtyValue : savedValue;
+      const dirtyClass = dirtyScores.has(key) ? 'dirty-cell' : '';
+      return `
+        <td class="${dirtyClass}">
+          <input
+            type="number"
+            min="0"
+            max="10"
+            step="0.1"
+            class="form-control form-control-sm score-input"
+            value="${currentValue ?? ''}"
+            onchange="updateCellValue('${student.id}', '${subjectId}', '${component.id}', this.value)"
+          />
+        </td>
+      `;
+    }).join('');
+
+    row.innerHTML = `
+      <td>${index + 1}</td>
+      <td>
+        <div class="fw-semibold">${student.name || ''}</div>
+      </td>
+      <td>
+        <div>${student.className || ''}</div>
+        <small class="text-muted">${student.email || ''}</small>
+      </td>
+      ${componentCells}
+      <td><span class="badge text-bg-primary">${Number.isNaN(total) ? '-' : formatScore(total)}</span></td>
+      <td>${summary?.letterGrade || '-'}</td>
+      <td>${summary?.result || '-'}</td>
+    `;
+    tbody.appendChild(row);
+  });
+
+  updateDirtyCounter();
+}
+
+function updateCellValue(studentId, subjectId, componentId, rawValue) {
+  const key = gradeKey(studentId, subjectId, componentId);
+  const gradeMap = getGradeMap();
+  const savedValue = gradeMap.get(key)?.score;
+
+  if (rawValue === '') {
+    if (savedValue === null || savedValue === undefined || savedValue === '') {
+      dirtyScores.delete(key);
+    } else {
+      dirtyScores.set(key, '');
+    }
+    renderGradeTable();
+    return;
+  }
+
+  const numericValue = Number(rawValue);
+  if (Number.isNaN(numericValue)) {
+    return;
+  }
+
+  if (numericValue < 0 || numericValue > 10) {
+    showAlert('Diem phai nam trong khoang 0 den 10');
+    return;
+  }
+
+  if (savedValue !== undefined && Number(savedValue) === numericValue) {
+    dirtyScores.delete(key);
+  } else {
+    dirtyScores.set(key, numericValue);
+  }
+  renderGradeTable();
+}
+
+async function saveAllScores() {
+  hideMessages();
+  if (!dirtyScores.size) {
+    showSuccess('Khong co thay doi de luu');
+    return;
+  }
+
+  const groupedChanges = new Map();
+  for (const [key, value] of dirtyScores.entries()) {
+    const [studentId, subjectId, componentId] = key.split('|');
+    const rowKey = `${studentId}|${subjectId}`;
+    if (!groupedChanges.has(rowKey)) {
+      groupedChanges.set(rowKey, {
+        studentId,
+        subjectId,
+        note: 'Cap nhat tu man hinh nhap diem theo bang',
+        components: []
+      });
+    }
+    groupedChanges.get(rowKey).components.push({
+      componentId,
+      score: value === '' ? null : value
+    });
+  }
+
+  for (const payload of groupedChanges.values()) {
+    const res = await fetch('/api/grades/enter-batch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).catch(() => null);
+
+    if (!res || !res.ok) {
+      const err = res ? await res.json().catch(() => ({})) : {};
+      showAlert(err.message || 'Khong the luu diem cua mot trong cac sinh vien da sua');
+      return;
+    }
+  }
+
+  dirtyScores.clear();
+  await refreshGradeData();
+  showSuccess('Da luu toan bo diem da sua');
+}
+
+async function refreshGradeData() {
+  hideMessages();
+  const [gradeRes, summaryRes] = await Promise.all([
+    fetch('/api/grades/component-grades').catch(() => null),
+    fetch('/api/grades/summaries').catch(() => null)
+  ]);
+
+  if (!gradeRes || !gradeRes.ok || !summaryRes || !summaryRes.ok) {
+    showAlert('Khong the tai lai du lieu diem');
+    return;
+  }
+
+  componentGrades = await gradeRes.json();
+  summaries = await summaryRes.json();
+  renderGradeTable();
+}
+
+async function loadOptions() {
+  const [studentsRes, subjectsRes, componentsRes, gradesRes, summariesRes] = await Promise.all([
+    fetch('/api/students').catch(() => null),
+    fetch('/api/subjects').catch(() => null),
+    fetch('/api/grade-components').catch(() => null),
+    fetch('/api/grades/component-grades').catch(() => null),
+    fetch('/api/grades/summaries').catch(() => null)
+  ]);
+
+  if (!studentsRes || !studentsRes.ok || !subjectsRes || !subjectsRes.ok || !componentsRes || !componentsRes.ok ||
+      !gradesRes || !gradesRes.ok || !summariesRes || !summariesRes.ok) {
+    showAlert('Khong the tai du lieu man hinh nhap diem');
+    return;
+  }
+
+  students = await studentsRes.json();
+  subjects = await subjectsRes.json();
+  components = await componentsRes.json();
+  componentGrades = await gradesRes.json();
+  summaries = await summariesRes.json();
+
+  students.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'vi'));
+  subjects.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'vi'));
+  components.sort((a, b) => Number(a.weightPercentage || 0) - Number(b.weightPercentage || 0));
+
+  populateFilters();
+  renderGradeTable();
+}
+
+loadOptions();
+</script>
+</body>
+</html>

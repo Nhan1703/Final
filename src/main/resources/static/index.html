@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <title>Quan ly dao tao | Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.0.12/index.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="/adminlte/css/adminlte.css" />
+  <link rel="stylesheet" href="/css/custom-theme.css" />
+</head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+<div class="app-wrapper">
+  <nav class="app-header navbar navbar-expand bg-body">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="/index.html?v=2"><strong>Quan ly dao tao</strong></a>
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item">
+          <span class="nav-link">Dashboard</span>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+    <div class="sidebar-brand">
+      <a href="/index.html?v=2" class="brand-link">
+        <span class="brand-text fw-light">QL Dao Tao</span>
+      </a>
+    </div>
+    <div class="sidebar-wrapper">
+      <nav class="mt-2">
+        <ul class="nav sidebar-menu flex-column" role="menu">
+          <li class="nav-item">
+            <a href="/index.html?v=2" class="nav-link active">
+              <i class="nav-icon bi bi-speedometer"></i>
+              <p>Dashboard</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/students.html?v=2" class="nav-link">
+              <i class="nav-icon bi bi-people"></i>
+              <p>Quan ly sinh vien</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/subjects.html?v=2" class="nav-link">
+              <i class="nav-icon bi bi-journal-bookmark"></i>
+              <p>Quan ly mon hoc</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/components.html?v=2" class="nav-link">
+              <i class="nav-icon bi bi-diagram-3"></i>
+              <p>Thanh phan diem</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/grade-entry.html?v=2" class="nav-link">
+              <i class="nav-icon bi bi-pencil-square"></i>
+              <p>Nhap diem</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/grades.html?v=2" class="nav-link">
+              <i class="nav-icon bi bi-table"></i>
+              <p>Bang diem</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/summary.html?v=2" class="nav-link">
+              <i class="nav-icon bi bi-clipboard-check"></i>
+              <p>Tong ket hoc phan</p>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </aside>
+
+  <main class="app-main">
+    <div class="app-content-header">
+      <div class="container-fluid">
+        <div class="row">
+          <div class="col-sm-6"><h3 class="mb-0">Dashboard</h3></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="app-content">
+      <div class="container-fluid">
+        <div class="row g-3">
+          <div class="col-md-3">
+            <div class="small-box text-bg-primary">
+              <div class="inner">
+                <h3 id="studentCount">0</h3>
+                <p>Sinh vien</p>
+              </div>
+              <div class="icon"><i class="bi bi-people"></i></div>
+              <a href="/students.html?v=2" class="small-box-footer">Chi tiet <i class="bi bi-arrow-right-circle"></i></a>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="small-box text-bg-success">
+              <div class="inner">
+                <h3 id="subjectCount">0</h3>
+                <p>Mon hoc</p>
+              </div>
+              <div class="icon"><i class="bi bi-journal-bookmark"></i></div>
+              <a href="/subjects.html?v=2" class="small-box-footer">Chi tiet <i class="bi bi-arrow-right-circle"></i></a>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="small-box text-bg-warning">
+              <div class="inner">
+                <h3 id="componentCount">0</h3>
+                <p>Thanh phan diem</p>
+              </div>
+              <div class="icon"><i class="bi bi-diagram-3"></i></div>
+              <a href="/components.html?v=2" class="small-box-footer">Chi tiet <i class="bi bi-arrow-right-circle"></i></a>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="small-box text-bg-danger">
+              <div class="inner">
+                <h3 id="summaryCount">0</h3>
+                <p>Tong ket hoc phan</p>
+              </div>
+              <div class="icon"><i class="bi bi-clipboard-check"></i></div>
+              <a href="/summary.html" class="small-box-footer">Chi tiet <i class="bi bi-arrow-right-circle"></i></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt-4">
+          <div class="card-header">
+            <h3 class="card-title">Huong dan nhanh</h3>
+          </div>
+          <div class="card-body">
+            <ol class="mb-0">
+              <li>Them sinh vien va mon hoc.</li>
+              <li>Cau hinh thanh phan diem va trong so.</li>
+              <li>Nhap diem theo tung thanh phan.</li>
+              <li>Xem bang diem va tong ket hoc phan.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <div class="float-end d-none d-sm-inline">Spring Boot + AdminLTE</div>
+    <strong>Quan ly dao tao</strong>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.min.js"></script>
+<script src="/adminlte/js/adminlte.js"></script>
+<script>
+async function loadCounts() {
+  const [students, subjects, components, summaries] = await Promise.all([
+    fetch('/api/students').then(r => r.json()).catch(() => []),
+    fetch('/api/subjects').then(r => r.json()).catch(() => []),
+    fetch('/api/grade-components').then(r => r.json()).catch(() => []),
+    fetch('/api/grades/summaries').then(r => r.json()).catch(() => [])
+  ]);
+  document.getElementById('studentCount').textContent = students.length;
+  document.getElementById('subjectCount').textContent = subjects.length;
+  document.getElementById('componentCount').textContent = components.length;
+  document.getElementById('summaryCount').textContent = summaries.length;
+}
+loadCounts();
+</script>
+</body>
+</html>
